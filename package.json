@@ -5,8 +5,8 @@
     "dumbo_rumps_cdk": "bin/dumbo_rumps_cdk.js"
   },
   "scripts": {
-    "lint": "eslint \"src/**/*.ts*\" --max-warnings=0",
-    "format": "eslint \"src/**/*.ts*\" --fix",
+    "lint": "eslint \"{lib, bin, utils}/**/*.ts*\" --max-warnings=0",
+    "format": "eslint \"{lib, bin, utils}/**/*.ts*\" --fix",
     "build": "tsc",
     "watch": "tsc -w",
     "test": "jest",
@@ -29,8 +29,10 @@
     "typescript": "~4.9.4"
   },
   "dependencies": {
+    "@aws-sdk/client-config-service": "^3.259.0",
     "aws-cdk-lib": "2.62.2",
     "constructs": "^10.0.0",
+    "dotenv": "^16.0.3",
     "source-map-support": "^0.5.21"
   }
 }
