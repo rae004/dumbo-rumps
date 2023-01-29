@@ -19,7 +19,8 @@ import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
 import { IBucket } from 'aws-cdk-lib/aws-s3';
 import { Construct } from 'constructs';
 
-const SECRET_ARN = '';
+const SECRET_ARN =
+  'arn:aws:secretsmanager:us-east-1:233416806179:secret:github-oauth-token-r0GiTS';
 
 interface Props extends StackProps {
   bucket: IBucket;
@@ -30,7 +31,7 @@ export class PipelineStack extends Stack {
     super(scope, id, props);
 
     new GitHubSourceCredentials(this, 'code-build-credentials', {
-      accessToken: SecretValue.secretsManager('github/cdk-pipeline'),
+      accessToken: SecretValue.secretsManager('github-oauth-token'),
     });
 
     const source = Source.gitHub({
@@ -47,7 +48,7 @@ export class PipelineStack extends Stack {
     const buildSpec = this.getBuildSpec();
 
     const project = new Project(this, 'project', {
-      projectName: 'pipeline-project',
+      projectName: 'dumbo-rumps-pipeline-project',
       source,
       environment: {
         buildImage: LinuxBuildImage.STANDARD_5_0,
@@ -72,10 +73,10 @@ export class PipelineStack extends Stack {
     const pipelineActions = {
       source: new GitHubSourceAction({
         actionName: 'Github',
-        owner: 'exanubes',
-        repo: 'aws-pipeline',
+        owner: 'rae004',
+        repo: 'dumbo-rumps',
         branch: 'master',
-        oauthToken: SecretValue.secretsManager('github/cdk-pipeline'),
+        oauthToken: SecretValue.secretsManager('github-oauth-token'),
         output: artifacts.source,
         trigger: GitHubTrigger.WEBHOOK,
       }),
@@ -93,7 +94,7 @@ export class PipelineStack extends Stack {
     };
 
     new Pipeline(this, 'DeployPipeline', {
-      pipelineName: `s3-pipeline`,
+      pipelineName: `dumbo-rumps-s3-pipeline`,
       stages: [
         { stageName: 'Source', actions: [pipelineActions.source] },
         { stageName: 'Build', actions: [pipelineActions.build] },

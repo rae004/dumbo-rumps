@@ -1,9 +1,9 @@
 import { Bucket, IBucket } from 'aws-cdk-lib/aws-s3';
 import { RemovalPolicy, Stack, StackProps } from 'aws-cdk-lib';
 import { Construct } from 'constructs';
-import { Certificate } from 'aws-cdk-lib/aws-certificatemanager';
 import { Distribution, ViewerProtocolPolicy } from 'aws-cdk-lib/aws-cloudfront';
 import { S3Origin } from 'aws-cdk-lib/aws-cloudfront-origins';
+import { Certificate } from 'aws-cdk-lib/aws-certificatemanager';
 import {
   ARecord,
   CnameRecord,
@@ -12,7 +12,8 @@ import {
 } from 'aws-cdk-lib/aws-route53';
 import * as targets from 'aws-cdk-lib/aws-route53-targets';
 
-const certificateArn = 'arn:aws:acm:us-east-1:123456789012:certificate/XYZ';
+const certificateArn =
+  'arn:aws:acm:us-east-1:233416806179:certificate/63a9706a-7427-4d06-aba5-c87b48d71bb2';
 
 export class DistributionStack extends Stack {
   public readonly bucket: IBucket;
@@ -21,7 +22,7 @@ export class DistributionStack extends Stack {
     super(app, id, props);
     this.bucket = new Bucket(this, 'deploy-bucket', {
       publicReadAccess: true,
-      bucketName: 'static-hosting-bucket',
+      bucketName: 'dumbo-rumps-hosting-bucket',
       removalPolicy: RemovalPolicy.DESTROY,
       autoDeleteObjects: true,
       websiteIndexDocument: 'index.html',
@@ -61,24 +62,24 @@ export class DistributionStack extends Stack {
       },
       certificate,
       defaultRootObject: 'index.html',
-      domainNames: ['www.dev.exanubes.com', 'dev.exanubes.com'],
+      domainNames: ['rumps.co.za', 'dumbo.rumps.co.za'],
     });
 
     const hostedZone = HostedZone.fromHostedZoneAttributes(
       this,
       'hosted-zone',
       {
-        hostedZoneId: 'Z09747622HB25HPBEB7U5',
-        zoneName: 'dev.exanubes.com',
+        hostedZoneId: 'Z036142518YPEQUNVL414',
+        zoneName: 'rumps.co.za',
       },
     );
 
-    new CnameRecord(this, 'www.cname', {
+    new CnameRecord(this, 'dumbo', {
       zone: hostedZone,
-      recordName: 'www',
+      recordName: 'dumbo',
       domainName: distribution.distributionDomainName,
     });
-    new ARecord(this, 'apex.alias', {
+    new ARecord(this, 'rumps.co.za', {
       zone: hostedZone,
       target: RecordTarget.fromAlias(
         new targets.CloudFrontTarget(distribution),
