@@ -17,5 +17,6 @@ const distribution = new DistributionStack(app, DistributionStack.name, {
 
 new PipelineStack(app, PipelineStack.name, {
   bucket: distribution.bucket,
+  distributionId: distribution.distributionId,
   env,
 });

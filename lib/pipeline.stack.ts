@@ -6,6 +6,7 @@ import {
   GitHubSourceCredentials,
   LinuxBuildImage,
   Project,
+  PipelineProject,
   Source,
 } from 'aws-cdk-lib/aws-codebuild';
 import { Artifact, Pipeline } from 'aws-cdk-lib/aws-codepipeline';
@@ -24,6 +25,7 @@ const SECRET_ARN =
 
 interface Props extends StackProps {
   bucket: IBucket;
+  distributionId: string;
 }
 
 export class PipelineStack extends Stack {
@@ -70,6 +72,36 @@ export class PipelineStack extends Stack {
       build: new Artifact('BuildOutput'),
     };
 
+    // Create the build project that will invalidate the cache
+    const invalidateBuildProject = new PipelineProject(
+      this,
+      `InvalidateProject`,
+      {
+        buildSpec: BuildSpec.fromObject({
+          version: '0.2',
+          phases: {
+            build: {
+              commands: [
+                'aws cloudfront create-invalidation --distribution-id ${CLOUDFRONT_ID} --paths "/*"',
+              ],
+            },
+          },
+        }),
+        environmentVariables: {
+          CLOUDFRONT_ID: { value: props.distributionId },
+        },
+      },
+    );
+
+    // Add Cloudfront invalidation permissions to the project
+    const distributionArn = `arn:aws:cloudfront::${this.account}:distribution/${props.distributionId}`;
+    invalidateBuildProject.addToRolePolicy(
+      new PolicyStatement({
+        resources: [distributionArn],
+        actions: ['cloudfront:CreateInvalidation'],
+      }),
+    );
+
     const pipelineActions = {
       source: new GitHubSourceAction({
         actionName: 'Github',
@@ -90,6 +122,13 @@ export class PipelineStack extends Stack {
         actionName: 'S3Deploy',
         bucket: props.bucket,
         input: artifacts.build,
+        runOrder: 1,
+      }),
+      invalidate: new CodeBuildAction({
+        actionName: 'InvalidateCache',
+        project: invalidateBuildProject,
+        input: artifacts.source,
+        runOrder: 2,
       }),
     };
 
@@ -98,7 +137,10 @@ export class PipelineStack extends Stack {
       stages: [
         { stageName: 'Source', actions: [pipelineActions.source] },
         { stageName: 'Build', actions: [pipelineActions.build] },
-        { stageName: 'Deploy', actions: [pipelineActions.deploy] },
+        {
+          stageName: 'Deploy',
+          actions: [pipelineActions.deploy, pipelineActions.invalidate],
+        },
       ],
     });
   }

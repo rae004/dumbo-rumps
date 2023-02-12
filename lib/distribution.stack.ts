@@ -17,6 +17,7 @@ const certificateArn =
 
 export class DistributionStack extends Stack {
   public readonly bucket: IBucket;
+  public readonly distributionId: string;
 
   constructor(app: Construct, id: string, props: StackProps) {
     super(app, id, props);
@@ -64,6 +65,7 @@ export class DistributionStack extends Stack {
       defaultRootObject: 'index.html',
       domainNames: ['rumps.co.za', 'dumbo.rumps.co.za'],
     });
+    this.distributionId = distribution.distributionId;
 
     const hostedZone = HostedZone.fromHostedZoneAttributes(
       this,
