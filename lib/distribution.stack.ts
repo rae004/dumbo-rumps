@@ -13,7 +13,7 @@ import {
 import * as targets from 'aws-cdk-lib/aws-route53-targets';
 
 const certificateArn =
-  'arn:aws:acm:us-east-1:233416806179:certificate/63a9706a-7427-4d06-aba5-c87b48d71bb2';
+  'arn:aws:acm:us-east-1:233416806179:certificate/938a606b-fdcc-4614-9c0f-98c4370f2376';
 
 export class DistributionStack extends Stack {
   public readonly bucket: IBucket;
