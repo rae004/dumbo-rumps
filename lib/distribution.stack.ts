@@ -1,8 +1,17 @@
-import { Bucket, IBucket } from 'aws-cdk-lib/aws-s3';
-import { RemovalPolicy, Stack, StackProps } from 'aws-cdk-lib';
+import {
+  BlockPublicAccess,
+  Bucket,
+  BucketEncryption,
+  IBucket,
+} from 'aws-cdk-lib/aws-s3';
+import { Duration, RemovalPolicy, Stack, StackProps } from 'aws-cdk-lib';
 import { Construct } from 'constructs';
-import { Distribution, ViewerProtocolPolicy } from 'aws-cdk-lib/aws-cloudfront';
-import { S3Origin } from 'aws-cdk-lib/aws-cloudfront-origins';
+import {
+  Distribution,
+  SecurityPolicyProtocol,
+  ViewerProtocolPolicy,
+} from 'aws-cdk-lib/aws-cloudfront';
+import { S3BucketOrigin } from 'aws-cdk-lib/aws-cloudfront-origins';
 import { Certificate } from 'aws-cdk-lib/aws-certificatemanager';
 import {
   ARecord,
@@ -21,12 +30,16 @@ export class DistributionStack extends Stack {
 
   constructor(app: Construct, id: string, props: StackProps) {
     super(app, id, props);
+    // Private origin bucket: reachable only by CloudFront via OAC. No public
+    // read and no S3 website endpoint (the website endpoint is HTTP-only and
+    // cannot be locked down by OAC).
     this.bucket = new Bucket(this, 'deploy-bucket', {
-      publicReadAccess: true,
       bucketName: 'dumbo-rumps-hosting-bucket',
+      blockPublicAccess: BlockPublicAccess.BLOCK_ALL,
+      encryption: BucketEncryption.S3_MANAGED,
+      enforceSSL: true,
       removalPolicy: RemovalPolicy.DESTROY,
       autoDeleteObjects: true,
-      websiteIndexDocument: 'index.html',
     });
 
     // const edgeLambda = new cloudfront.experimental.EdgeFunction(
@@ -52,7 +65,10 @@ export class DistributionStack extends Stack {
     );
     const distribution = new Distribution(this, 'distribution', {
       defaultBehavior: {
-        origin: new S3Origin(this.bucket),
+        // Creates an Origin Access Control (sigv4, always sign) and adds the
+        // matching cloudfront.amazonaws.com bucket policy scoped to this
+        // distribution's ARN.
+        origin: S3BucketOrigin.withOriginAccessControl(this.bucket),
         // edgeLambdas: [
         //   {
         //     functionVersion: edgeLambda.currentVersion,
@@ -64,6 +80,23 @@ export class DistributionStack extends Stack {
       certificate,
       defaultRootObject: 'index.html',
       domainNames: ['rumps.co.za', 'dumbo.rumps.co.za'],
+      minimumProtocolVersion: SecurityPolicyProtocol.TLS_V1_2_2021,
+      // SPA fallback. Without the S3 website endpoint, S3 answers unknown keys
+      // with 403 (AccessDenied) rather than 404, so both are mapped.
+      errorResponses: [
+        {
+          httpStatus: 403,
+          responseHttpStatus: 200,
+          responsePagePath: '/index.html',
+          ttl: Duration.minutes(5),
+        },
+        {
+          httpStatus: 404,
+          responseHttpStatus: 200,
+          responsePagePath: '/index.html',
+          ttl: Duration.minutes(5),
+        },
+      ],
     });
     this.distributionId = distribution.distributionId;
 
