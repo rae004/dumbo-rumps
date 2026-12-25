@@ -20,6 +20,11 @@ updates:
     labels:
       - dependencies
       - javascript
+    # The Node types follow the version in .nvmrc; move the two together.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types:
+          - version-update:semver-major
 
   - package-ecosystem: github-actions
     directory: /

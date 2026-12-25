@@ -23,6 +23,17 @@ Run these from `infra/`.
 |---|---|
 | `yarn test` | Test the stack |
 | `yarn cdk diff --profile <profile>` | Compare with what is deployed |
-| `yarn cdk deploy --profile <profile>` | Deploy the stack |
+| `yarn cdk deploy <stack> --profile <profile>` | Deploy one stack |
 
-Nothing deploys automatically yet.
+## Releasing
+
+PRs are squash-merged, and the title decides the release: `feat` cuts a minor
+version, `fix` a patch, and anything else none.
+
+Each release is deployed by `.github/workflows/release.yml` once it is approved
+in the `production` environment. It deploys `DistributionStack`, uploads the
+site and clears the CloudFront cache. A change under `infra/` is only deployed
+when its title cuts a release.
+
+`GitHubDeployStack` holds the role that the workflow uses. It is deployed by
+hand.
