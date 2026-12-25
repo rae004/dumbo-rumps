@@ -2,6 +2,9 @@ name: Release
 
 # Each push to main is one squash-merged PR, tagged when its title calls for a
 # release: https://github.com/rae004/.github#releases
+#
+# A new tag is then deployed, after approval in the `production` environment.
+# The AWS role is defined in infra/lib/github-deploy.stack.ts.
 
 on:
   push:
@@ -15,3 +18,48 @@ jobs:
     permissions:
       contents: write
     uses: rae004/.github/.github/workflows/release.yml@f58798ca41a4dc7aa712e4932b1819fc4f546497 # v0.5.5
+
+  deploy:
+    needs: release
+    if: needs.release.outputs.tag != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://rumps.co.za
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.tag }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      # Install and build before taking the AWS role, and without running any
+      # package's install scripts.
+      - run: yarn install --frozen-lockfile --ignore-scripts
+      - run: yarn build
+      - run: yarn install --frozen-lockfile --ignore-scripts
+        working-directory: infra
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::233416806179:role/dumbo-rumps-github-deploy
+          aws-region: us-east-1
+
+      - name: Deploy the stack
+        working-directory: infra
+        run: yarn cdk deploy DistributionStack --exclusively --require-approval never
+
+      - name: Upload the site
+        run: aws s3 sync build/ s3://dumbo-rumps-hosting-bucket --delete
+
+      - name: Clear the CloudFront cache
+        run: aws cloudfront create-invalidation --distribution-id E1ZDRUVLI7DKS8 --paths "/*"
