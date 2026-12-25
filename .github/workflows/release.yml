@@ -1,0 +1,17 @@
+name: Release
+
+# Each push to main is one squash-merged PR, tagged when its title calls for a
+# release: https://github.com/rae004/.github#releases
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: rae004/.github/.github/workflows/release.yml@f58798ca41a4dc7aa712e4932b1819fc4f546497 # v0.5.5

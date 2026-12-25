@@ -1,0 +1,8 @@
+{
+  "required_status_checks": ["site", "infra", "title / Conventional title"],
+  "labels": [
+    { "name": "dependencies", "color": "0366d6", "description": "Dependency update" },
+    { "name": "javascript", "color": "f1e05a", "description": "JavaScript or TypeScript dependencies" },
+    { "name": "ci", "color": "bfd4f2", "description": "Workflows and GitHub Actions" }
+  ]
+}
