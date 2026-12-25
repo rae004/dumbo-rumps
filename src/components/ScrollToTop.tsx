@@ -1,19 +1,13 @@
 import { useEffect } from 'react';
-import { useLocation } from 'react-router';
 
-interface ScrollToTopProps {
-    children?: React.ReactNode;
-}
-
-const ScrollToTop = (props: ScrollToTopProps) => {
-    const location = useLocation();
+const ScrollToTop = () => {
     useEffect(() => {
-        if (!location.hash) {
+        if (!window.location.hash) {
             window.scrollTo(0, 0);
         }
-    }, [location]);
+    }, []);
 
-    return <>{props.children}</>;
+    return null;
 };
 
 export default ScrollToTop;

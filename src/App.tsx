@@ -8,11 +8,10 @@ import SlideFour from './components/slideFour/SlideFour';
 import SlideFive from './components/slideFive/SlideFive';
 import SlideSix from './components/slideSix/SlideSix';
 import ScrollToTop from './components/ScrollToTop';
-import { BrowserRouter } from 'react-router-dom';
 
 function App() {
     return (
-        <BrowserRouter>
+        <>
             <ScrollToTop />
             <div className={'container'}>
                 <SlideOne />
@@ -22,7 +21,7 @@ function App() {
                 <SlideFive />
                 <SlideSix />
             </div>
-        </BrowserRouter>
+        </>
     );
 }
 
