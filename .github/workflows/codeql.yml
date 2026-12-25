@@ -1,0 +1,24 @@
+name: CodeQL
+
+# Code scanning runs through the shared workflow in rae004/.github:
+# https://github.com/rae004/.github#code-scanning
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 9 * * 1" # Mondays 09:00 UTC, so alerts stay fresh in quiet weeks
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    permissions:
+      security-events: write
+      contents: read
+      actions: read
+    uses: rae004/.github/.github/workflows/codeql.yml@f58798ca41a4dc7aa712e4932b1819fc4f546497 # v0.5.5
+    with:
+      languages: '["javascript-typescript"]'

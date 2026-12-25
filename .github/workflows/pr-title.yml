@@ -1,0 +1,15 @@
+name: PR title
+
+# The PR title becomes the squash commit message, which decides the version:
+# https://github.com/rae004/.github#pr-title-check
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    uses: rae004/.github/.github/workflows/pr-title.yml@f58798ca41a4dc7aa712e4932b1819fc4f546497 # v0.5.5

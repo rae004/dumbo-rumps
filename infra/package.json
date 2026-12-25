@@ -1,6 +1,6 @@
 {
   "name": "dumbo_rumps_cdk",
-  "version": "0.1.0",
+  "version": "0.0.0",
   "bin": {
     "dumbo_rumps_cdk": "bin/dumbo_rumps_cdk.js"
   },
