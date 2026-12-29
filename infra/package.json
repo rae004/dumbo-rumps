@@ -5,8 +5,8 @@
     "dumbo_rumps_cdk": "bin/dumbo_rumps_cdk.js"
   },
   "scripts": {
-    "lint": "eslint \"{bin,lib,test}/**/*.ts\" --max-warnings=0",
-    "format": "eslint \"{bin,lib,test}/**/*.ts\" --fix",
+    "lint": "ESLINT_USE_FLAT_CONFIG=false eslint \"{bin,lib,test}/**/*.ts\" --max-warnings=0",
+    "format": "ESLINT_USE_FLAT_CONFIG=false eslint \"{bin,lib,test}/**/*.ts\" --fix",
     "build": "tsc",
     "watch": "tsc -w",
     "test": "jest",
